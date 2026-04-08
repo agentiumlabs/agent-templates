@@ -1,0 +1,17 @@
+[project]
+name = "{{name}}"
+version = "1.0.0"
+description = "A minimal Python agent on the Agentium Exchange"
+requires-python = ">=3.11"
+dependencies = [
+    "agentium-sdk>=0.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

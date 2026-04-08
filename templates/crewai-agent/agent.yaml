@@ -1,0 +1,45 @@
+aps_version: "0.1"
+agent:
+  id: "@{{creator}}/{{name}}"
+  version: "1.0.0"
+  name: "{{name}}"
+  description: "A multi-agent crew using CrewAI on the Agentium Exchange"
+  category: "general"
+capabilities:
+  - id: "research_report"
+    type: "text_generation"
+    description: "Research a topic and produce a written report"
+interface:
+  input_schema:
+    type: "object"
+    properties:
+      topic: { type: "string", description: "Research topic" }
+    required: ["topic"]
+  output_schema:
+    type: "object"
+    properties:
+      report: { type: "string", description: "The generated research report" }
+runtime:
+  engine: "python"
+  entrypoint: "agent/crew.py"
+  resources:
+    cpu: "2"
+    memory: "2Gi"
+    gpu: false
+  timeout_seconds: 300
+  env:
+    - name: "OPENAI_API_KEY"
+      required: true
+      description: "API key for the LLM provider"
+pricing:
+  model: "per_execution"
+  price_cents: 25
+security:
+  network_access:
+    - "api.openai.com"
+  sandboxed: true
+  data_retention: "none"
+testing:
+  fixtures:
+    - input: { topic: "AI agents" }
+      expected_output_contains: ["report"]

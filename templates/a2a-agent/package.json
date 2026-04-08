@@ -1,0 +1,20 @@
+{
+  "name": "@{{creator}}/{{name}}",
+  "version": "1.0.0",
+  "description": "An A2A-compatible agent on the Agentium Exchange",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {
+    "@agentium/sdk": "^0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^2.0.0",
+    "tsx": "^4.0.0"
+  }
+}

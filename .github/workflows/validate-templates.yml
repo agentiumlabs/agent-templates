@@ -1,0 +1,88 @@
+name: Validate Templates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-yaml:
+    name: Validate agent.yaml files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install yamllint
+        run: pip install yamllint
+
+      - name: Lint all agent.yaml files
+        run: |
+          find templates -name "agent.yaml" -exec yamllint -d relaxed {} +
+
+      - name: Verify required fields
+        run: |
+          for manifest in templates/*/agent.yaml; do
+            echo "Checking $manifest..."
+            grep -q "aps_version" "$manifest" || (echo "Missing aps_version in $manifest" && exit 1)
+            grep -q "agent:" "$manifest" || (echo "Missing agent section in $manifest" && exit 1)
+            grep -q "runtime:" "$manifest" || (echo "Missing runtime section in $manifest" && exit 1)
+          done
+          echo "All manifests valid."
+
+  test-typescript:
+    name: Test TypeScript templates
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        template: [typescript-minimal, mcp-server, a2a-agent]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        working-directory: templates/${{ matrix.template }}
+        run: npm install
+
+      - name: Run tests
+        working-directory: templates/${{ matrix.template }}
+        run: npm test
+
+  test-python:
+    name: Test Python templates
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        template: [python-minimal, langchain-agent, crewai-agent]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        working-directory: templates/${{ matrix.template }}
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        working-directory: templates/${{ matrix.template }}
+        run: pytest
+
+  check-forbidden-terms:
+    name: Check for forbidden terms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan for forbidden terms
+        run: |
+          FORBIDDEN="\bcrypto\b|\bblockchain\b|\bweb3\b|\bDeFi\b|\bmarketplace\b|\bsettlement\b|\bpillars\b|solo founder"
+          if grep -riP "$FORBIDDEN" templates/ README.md CONTRIBUTING.md; then
+            echo "Forbidden terms found!"
+            exit 1
+          fi
+          echo "No forbidden terms found."

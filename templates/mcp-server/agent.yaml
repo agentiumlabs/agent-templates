@@ -1,0 +1,44 @@
+aps_version: "0.1"
+agent:
+  id: "@{{creator}}/{{name}}"
+  version: "1.0.0"
+  name: "{{name}}"
+  description: "An MCP-compatible agent exposing tools on the Agentium Exchange"
+  category: "general"
+  protocol: "mcp"
+capabilities:
+  - id: "search"
+    type: "tool"
+    description: "Search for items by query"
+  - id: "get_data"
+    type: "tool"
+    description: "Retrieve data by identifier"
+  - id: "process"
+    type: "tool"
+    description: "Process and transform input data"
+interface:
+  input_schema:
+    type: "object"
+    description: "MCP tool call request"
+  output_schema:
+    type: "object"
+    description: "MCP tool call response"
+runtime:
+  engine: "typescript"
+  entrypoint: "src/index.ts"
+  resources:
+    cpu: "1"
+    memory: "1Gi"
+    gpu: false
+  timeout_seconds: 60
+pricing:
+  model: "per_execution"
+  price_cents: 5
+security:
+  network_access: []
+  sandboxed: true
+  data_retention: "none"
+testing:
+  fixtures:
+    - input: { tool: "search", arguments: { query: "test" } }
+      expected_output_contains: ["content"]

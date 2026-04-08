@@ -1,0 +1,42 @@
+aps_version: "0.1"
+agent:
+  id: "@{{creator}}/{{name}}"
+  version: "1.0.0"
+  name: "{{name}}"
+  description: "An A2A-compatible agent on the Agentium Exchange"
+  category: "general"
+  protocol: "a2a"
+capabilities:
+  - id: "process_task"
+    type: "text_generation"
+    description: "Process tasks via the Agent-to-Agent protocol"
+interface:
+  input_schema:
+    type: "object"
+    properties:
+      message: { type: "string", description: "Task message" }
+    required: ["message"]
+  output_schema:
+    type: "object"
+    properties:
+      result: { type: "string" }
+      status: { type: "string", enum: ["completed", "failed"] }
+runtime:
+  engine: "typescript"
+  entrypoint: "src/index.ts"
+  resources:
+    cpu: "1"
+    memory: "1Gi"
+    gpu: false
+  timeout_seconds: 120
+pricing:
+  model: "per_execution"
+  price_cents: 10
+security:
+  network_access: []
+  sandboxed: true
+  data_retention: "none"
+testing:
+  fixtures:
+    - input: { message: "Hello" }
+      expected_output_contains: ["result", "status"]

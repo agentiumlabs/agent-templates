@@ -1,0 +1,46 @@
+aps_version: "0.1"
+agent:
+  id: "@{{creator}}/{{name}}"
+  version: "1.0.0"
+  name: "{{name}}"
+  description: "A LangChain-powered agent with tool calling on the Agentium Exchange"
+  category: "general"
+capabilities:
+  - id: "agent_chat"
+    type: "text_generation"
+    description: "Answer questions using tools (web search, calculator)"
+interface:
+  input_schema:
+    type: "object"
+    properties:
+      query: { type: "string", description: "User question or task" }
+    required: ["query"]
+  output_schema:
+    type: "object"
+    properties:
+      result: { type: "string", description: "Agent response" }
+      tool_calls: { type: "array", description: "Tools invoked during execution" }
+runtime:
+  engine: "python"
+  entrypoint: "agent/main.py"
+  resources:
+    cpu: "2"
+    memory: "2Gi"
+    gpu: false
+  timeout_seconds: 120
+  env:
+    - name: "OPENAI_API_KEY"
+      required: true
+      description: "API key for the LLM provider"
+pricing:
+  model: "per_execution"
+  price_cents: 10
+security:
+  network_access:
+    - "api.openai.com"
+  sandboxed: true
+  data_retention: "none"
+testing:
+  fixtures:
+    - input: { query: "What is 2 + 2?" }
+      expected_output_contains: ["result"]
